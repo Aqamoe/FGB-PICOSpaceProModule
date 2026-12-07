@@ -17,6 +17,7 @@
 - 宿主 ABI v2、包结构与 `ModuleId` 命名空间（`com.fgbbridge.*`）。
 
 ### 提示与文档
-- 超时提示改为优先指向 **SteamVR 未启动**，并在日志里说明"PICO 互联仅在 SteamVR 运行时发送面捕"。
-- 「等待数据」状态追加「需先启动 SteamVR」。
-- 使用说明与 README 的配置步骤改为 PICO 互联「设置 → 表情模拟 → 兼容 VRCFT」，不再让用户手改 `settings.json`。
+- 超时提示改为指向 **未进入 SteamVR 串流会话**，并在日志里说明"PICO 互联只在 SteamVR 会话建立后才打开面捕通道"。
+- 「等待数据」状态追加「需进入 SteamVR 串流界面」。
+- 使用说明与 README 的配置步骤改为 PICO 互联「设置 → 表情模拟 → 兼容 VRCFT」，不再让用户手改 `settings.json`；
+  并明确"桌面启动 SteamVR 但没有进 VR 界面"同样收不到数据。

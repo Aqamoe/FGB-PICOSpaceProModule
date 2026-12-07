@@ -5,7 +5,7 @@
   "Version": "0.1.0",
   "ModuleDescription": "Raw-passthrough PICO face tracking for PICO Space Pro over PICO Connect UDP: 52 ARKit blendshapes mapped to Unified Expressions with linear frown, symmetric smile and a continuous funnel/pucker crossfade, plus eye openness and per-eye gaze. No VRCFT and no process injection required.",
   "ModulePageUrl": "https://github.com/Aqamoe/FGB-PICOSpaceProModule",
-  "UsageInstructions": "1. PC 端打开 PICO 互联，在「设置 → 表情模拟」里把模式切换为「兼容 VRCFT」。2. 先启动 SteamVR 并连上头显：PICO 互联只有在 SteamVR 运行时才会开始发送面捕数据，否则模块会一直停在不活跃，10 秒后提示未收到面捕。3. 关闭 VRCFaceTracking：它和本模块抢占同一组 UDP 端口（29765/29763）。4. 在「模块」页把本模块设为启动并重启引擎；连上头显且 SteamVR 在运行后，模块卡片才会显示活跃。",
+  "UsageInstructions": "1. PC 端打开 PICO 互联，在「设置 → 表情模拟」里把模式切换为「兼容 VRCFT」。2. 戴上头显进入 SteamVR 串流界面：PICO 互联只在 SteamVR 会话建立后才打开面捕通道，仅在桌面启动 SteamVR 或只连上互联都不会有数据，模块会一直停在不活跃，10 秒后提示未收到面捕。3. 关闭 VRCFaceTracking：它和本模块抢占同一组 UDP 端口（29765/29763）。4. 在「模块」页把本模块设为启动并重启引擎；进入 SteamVR 串流界面后，模块卡片才会显示活跃。",
   "ModuleIcon": "icon.svg",
   "DllFileName": "pico-space-pro-face.dll",
   "AbiVersion": 2,

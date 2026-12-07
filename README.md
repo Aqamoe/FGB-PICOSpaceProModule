@@ -82,7 +82,7 @@ pucker_out  = pucker * (1 - w)
 | 宿主 | FaceGaze Bridge，需支持原生模块 ABI v2 |
 | 头显 | PICO Space Pro，头显内已开启面部追踪/眼动并完成校准 |
 | 串流 | PICO 互联已连接（USB 或局域网均可） |
-| SteamVR | **必须先启动**：PICO 互联只在 SteamVR 运行时才发送面捕数据 |
+| SteamVR | **必须先进入 SteamVR 串流会话**：PICO 互联只在会话建立后才打开面捕通道 |
 | 其它 | 关闭 VRCFaceTracking：它和本模块抢同一组 UDP 端口 |
 
 > PICO 4 Pro / Enterprise 也能用（协议相同），但映射是按 Space Pro 的原始输出调的；
@@ -94,7 +94,7 @@ pucker_out  = pucker * (1 - w)
 1. 从 Releases 下载 `pico-space-pro-face-*.zip`，或按「从源码构建」自行打包。
 2. FaceGaze Bridge →「模块库 → 原生模块 → 安装原生模块 (.zip)」。
 3. 「模块」页把 **PICO Space Pro Face** 设为启动，按需分配角色（通常是 `expression` 与 `eyes`）。
-4. 重启引擎；连上头显**并启动 SteamVR** 后，模块卡片才会显示活跃。
+4. 重启引擎；戴上头显**进入 SteamVR 串流界面**后，模块卡片才会显示活跃。
 
 ### 配置 PICO 互联
 
@@ -110,11 +110,17 @@ PC 端打开 PICO 互联，在「设置 → 表情模拟」里把模式切换为
 
 串流异常时先复查这两项——该文件有时会被客户端改回去。手动改文件的话，改完要重启 PICO 互联。
 
-### 先启动 SteamVR
+### 必须先进入 SteamVR 串流
 
-PICO 互联只在 **SteamVR 正在运行**时才通过 UDP 发送面捕数据。只连上互联、没启动 SteamVR 时，
-29765/29763 上不会有任何包：模块会一直停在「等待数据」，10 秒后提示未收到面捕。
-这也是"模块一直不活跃"最常见的原因，先查这一项，再去翻配置文件。
+PICO 互联把面捕通道挂在 **SteamVR 会话**上：只有戴上头显、真正进到 SteamVR 的 VR 界面
+（串流会话已建立）之后，它才会通过 UDP 发送面捕数据。以下三种情况都**不会**有数据：
+
+- 只连上 PICO 互联，没有进 VR；
+- 只在桌面上启动了 SteamVR，但还没戴头显进 VR 界面；
+- 头显独立运行（PICO OS 内直接开应用），没有 SteamVR 会话。
+
+此时 29765/29763 上不会有任何包，模块停在「等待数据」，10 秒后报未收到面捕——这是预期行为，
+不是故障。先戴上头显进 SteamVR 串流界面，再去查配置。
 
 ## 从源码构建
 
@@ -158,7 +164,7 @@ cmake --build build --config Release --target smoke-test
 | 现象 | 处理 |
 |---|---|
 | 卡片显示「无法绑定 UDP 29765：端口已被占用」 | 关闭 VRCFaceTracking / 已运行的 fgb-cli 后重启引擎 |
-| 10 秒后提示未收到面捕 | **先启动 SteamVR**；再确认 PICO 互联已连接、头显面捕已开、面捕模式为「兼容 VRCFT」 |
+| 10 秒后提示未收到面捕 | **戴头显进入 SteamVR 串流界面**（只在桌面启动 SteamVR 不够）；再确认 PICO 互联已连接、头显面捕已开、面捕模式为「兼容 VRCFT」 |
 | 表情不动、眼睛正常 | 角色没分给 `expression`，或头显只开了眼动 |
 | 静止时嘴角一直有点下垂 | 这是原始系数（无基线补偿）的预期结果，见上文 |
 | 日志出现「忽略非面部数据」 | 29765 上收到了 `trackingType != 2` 的包，通常是其它追踪数据 |
@@ -168,6 +174,8 @@ cmake --build build --config Release --target smoke-test
 - 真机验收待补：目前只在合成 UDP 包上做过端到端验证。
 - 逐眼方向由表情系数推导，仅适合头像眼睛；渲染注视请使用真正的 GAZE 源。
 - 不做静止基线补偿：`MouthFrown` / `MouthRollLower` 等通道的硬件底噪会原样输出。
+- 面捕依赖 SteamVR 会话：头显独立运行、或没有建立 SteamVR 串流会话时，PICO 互联不会发送
+  面捕数据，本模块自然收不到。
 - 不支持 wink latch：PICO 在"单眼 WINK + 另一眼看向边缘"时的对称塌陷会直接传递出来。
 - 仅支持 Windows x64。
 
