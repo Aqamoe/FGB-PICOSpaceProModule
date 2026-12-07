@@ -62,16 +62,26 @@ void ApplyExpressions(const Weights& weights, const TargetSet& targets, FgbFrame
     put(Target::JawForward, p(BlendShape::JawForward));
     put(Target::MouthClosed, p(BlendShape::MouthClose));
 
-    // 脸颊。Space Pro 的 CheekPuff 已经是独立通道，直接镜像到左右。
-    // 原实现用嘴角偏移把鼓腮"挪"到对侧，会把说话时的嘴角动作误判成鼓腮；
-    // 那个机制依赖 MouthLeft/MouthRight 的平滑值，本模块不再使用。
-    (void)smooth_mouth_left;
-    (void)smooth_mouth_right;
+    // 脸颊。PICO 只给合并的 CheekPuff，所以仍用嘴角偏移把它分到左右：
+    // 明显歪嘴时，把鼓腮叠到被拉开的那一侧，避免"单侧鼓"看起来像正前方。
+    // 嘴角先做 0.5 一阶平滑，防止逐帧抖动让左右来回跳。
     put(Target::CheekSquintLeft, p(BlendShape::CheekSquintL));
     put(Target::CheekSquintRight, p(BlendShape::CheekSquintR));
+    smooth_mouth_left += (p(BlendShape::MouthLeft) - smooth_mouth_left) * 0.5f;
+    smooth_mouth_right += (p(BlendShape::MouthRight) - smooth_mouth_right) * 0.5f;
     const float cheek_puff = p(BlendShape::CheekPuff);
-    put(Target::CheekPuffLeft, cheek_puff);
-    put(Target::CheekPuffRight, cheek_puff);
+    float cheek_puff_left = cheek_puff;
+    float cheek_puff_right = cheek_puff;
+    if (cheek_puff > 0.1f) {
+        constexpr float kDiffThreshold = 0.1f;
+        if (smooth_mouth_left > smooth_mouth_right + kDiffThreshold) {
+            cheek_puff_right = cheek_puff + smooth_mouth_left;
+        } else if (smooth_mouth_right > smooth_mouth_left + kDiffThreshold) {
+            cheek_puff_left = cheek_puff + smooth_mouth_right;
+        }
+    }
+    put(Target::CheekPuffLeft, cheek_puff_left);
+    put(Target::CheekPuffRight, cheek_puff_right);
 
     // 鼻
     put(Target::NoseSneerLeft, p(BlendShape::NoseSneerL));

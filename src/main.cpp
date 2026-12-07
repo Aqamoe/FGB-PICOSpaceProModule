@@ -5,7 +5,7 @@
 // 同时给出睁眼度与逐眼方向。不需要 VRCFT，也不需要注入任何进程。
 //
 // 与 FGB-PicoFaceModule 的差别只在映射层：皱眉线性、微笑左右同构、
-// 鼓腮不按嘴角偏移分流、唇形用连续插值替代 0.3 硬阈值。协议与宿主接口完全一致。
+// 唇形用连续插值替代 0.3 硬阈值。协议与宿主接口完全一致。
 
 #include "fgb_module_api.h"
 #include "pico_face_mapping.hpp"
@@ -435,7 +435,7 @@ void teardown(void* opaque) {
 const FgbModule kModule = {
     sizeof(FgbModule),
     FGB_MODULE_ABI_V2,
-    "com.picogaze.pico-space-pro-face",
+    "com.fgbbridge.pico-space-pro-face",
     "PICO Space Pro Face",
     FGB_CAP_EXPRESSION | FGB_CAP_EYES,
     &initialize,

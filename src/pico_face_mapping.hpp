@@ -112,9 +112,7 @@ std::size_t ResolveTargets(const FgbHostServices& host, TargetSet& targets);
 
 // 填 attributes、88 形状与逐眼属性。会按 slot->struct_size 判断宿主支持到哪一段。
 //
-// smooth_mouth_left / smooth_mouth_right 是 PICO 4 版用来做鼓腮分流的平滑状态位。
-// Space Pro 版不再按嘴角偏移分流鼓腮，这两个引用参数只为保持与兄弟模块相同的接口，
-// 内部不会再读写它们。
+// smooth_mouth_left / smooth_mouth_right 是鼓腮分流用的一阶平滑状态，由调用方持有。
 void WriteFrame(const Weights& weights, const TargetSet& targets, FgbFrameSlot* slot,
                 float& smooth_mouth_left, float& smooth_mouth_right);
 

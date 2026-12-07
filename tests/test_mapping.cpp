@@ -174,8 +174,8 @@ void TestSmileIsSymmetric() {
           "roll >= 0.2 时嘴角斜拉归零");
 }
 
-// 鼓腮只做左右镜像，不再按嘴角偏移挪到对侧。
-void TestCheekPuffMirrors() {
+// 鼓腮按嘴角偏移分流：明显歪嘴时叠到被拉开的那一侧。
+void TestCheekPuffSplit() {
     using namespace pico_face;
 
     Weights weights{};
@@ -187,9 +187,31 @@ void TestCheekPuffMirrors() {
     float smooth_right = 0.0f;
     WriteFrame(weights, IdentityTargets(), &slot, smooth_left, smooth_right);
 
-    Check(Near(ShapeOf(slot, Target::CheekPuffLeft), 0.5f), "鼓腮左右都等于 puff");
-    Check(Near(ShapeOf(slot, Target::CheekPuffRight), 0.5f), "鼓腮不再分到对侧");
-    Check(Near(smooth_left, 0.0f), "鼓腮分流用的平滑状态不再被写入");
+    Check(Near(smooth_left, 0.5f), "嘴角平滑：第一帧取一半");
+    Check(Near(ShapeOf(slot, Target::CheekPuffLeft), 0.5f), "左脸颊 = puff");
+    Check(Near(ShapeOf(slot, Target::CheekPuffRight), 1.0f), "右脸颊 = puff + 嘴角差");
+
+    // 没有明显歪嘴时两侧都只取 puff。
+    Weights even{};
+    Set(even, BlendShape::CheekPuff, 0.4f);
+    Set(even, BlendShape::MouthLeft, 0.3f);
+    Set(even, BlendShape::MouthRight, 0.28f);
+    FgbFrameSlot even_slot = MakeSlot();
+    float flat_left = 0.0f;
+    float flat_right = 0.0f;
+    WriteFrame(even, IdentityTargets(), &even_slot, flat_left, flat_right);
+    Check(Near(ShapeOf(even_slot, Target::CheekPuffLeft), 0.4f), "嘴角接近时左脸只取 puff");
+    Check(Near(ShapeOf(even_slot, Target::CheekPuffRight), 0.4f), "嘴角接近时右脸只取 puff");
+
+    // 鼓腮很小时不触发分流，避免噪声被嘴角动作放大。
+    Weights tiny{};
+    Set(tiny, BlendShape::CheekPuff, 0.08f);
+    Set(tiny, BlendShape::MouthLeft, 0.9f);
+    FgbFrameSlot tiny_slot = MakeSlot();
+    float t1 = 0.0f;
+    float t2 = 0.0f;
+    WriteFrame(tiny, IdentityTargets(), &tiny_slot, t1, t2);
+    Check(Near(ShapeOf(tiny_slot, Target::CheekPuffRight), 0.08f), "puff <= 0.1 时不分流");
 }
 
 // 唇形：0.3 硬阈值换成连续插值，两端行为不变，中间不跳变。
@@ -300,7 +322,7 @@ int main() {
     TestClamping();
     TestFrownIsLinear();
     TestSmileIsSymmetric();
-    TestCheekPuffMirrors();
+    TestCheekPuffSplit();
     TestLipCrossfade();
     TestShapeCountGuard();
     TestStructSizeGuards();
