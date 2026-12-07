@@ -82,6 +82,7 @@ pucker_out  = pucker * (1 - w)
 | 宿主 | FaceGaze Bridge，需支持原生模块 ABI v2 |
 | 头显 | PICO Space Pro，头显内已开启面部追踪/眼动并完成校准 |
 | 串流 | PICO 互联已连接（USB 或局域网均可） |
+| SteamVR | **必须先启动**：PICO 互联只在 SteamVR 运行时才发送面捕数据 |
 | 其它 | 关闭 VRCFaceTracking：它和本模块抢同一组 UDP 端口 |
 
 > PICO 4 Pro / Enterprise 也能用（协议相同），但映射是按 Space Pro 的原始输出调的；
@@ -93,11 +94,12 @@ pucker_out  = pucker * (1 - w)
 1. 从 Releases 下载 `pico-space-pro-face-*.zip`，或按「从源码构建」自行打包。
 2. FaceGaze Bridge →「模块库 → 原生模块 → 安装原生模块 (.zip)」。
 3. 「模块」页把 **PICO Space Pro Face** 设为启动，按需分配角色（通常是 `expression` 与 `eyes`）。
-4. 重启引擎；连上头显后模块卡片应显示活跃。
+4. 重启引擎；连上头显**并启动 SteamVR** 后，模块卡片才会显示活跃。
 
 ### 配置 PICO 互联
 
-编辑 `%APPDATA%\PICO Connect\settings.json`：
+PC 端打开 PICO 互联，在「设置 → 表情模拟」里把模式切换为 **「兼容 VRCFT」**。
+切换后 `%APPDATA%\PICO Connect\settings.json` 会写入：
 
 ```json
 {
@@ -106,8 +108,13 @@ pucker_out  = pucker * (1 - w)
 }
 ```
 
-改完必须重启 PICO 互联。该文件有时会被客户端改回去，串流异常时先复查这两项。
-`faceTrackingTransferProtocol` 填 1 或 2 都可以：1 走 29763 旧协议，2 走 29765 新协议。
+串流异常时先复查这两项——该文件有时会被客户端改回去。手动改文件的话，改完要重启 PICO 互联。
+
+### 先启动 SteamVR
+
+PICO 互联只在 **SteamVR 正在运行**时才通过 UDP 发送面捕数据。只连上互联、没启动 SteamVR 时，
+29765/29763 上不会有任何包：模块会一直停在「等待数据」，10 秒后提示未收到面捕。
+这也是"模块一直不活跃"最常见的原因，先查这一项，再去翻配置文件。
 
 ## 从源码构建
 
@@ -151,7 +158,7 @@ cmake --build build --config Release --target smoke-test
 | 现象 | 处理 |
 |---|---|
 | 卡片显示「无法绑定 UDP 29765：端口已被占用」 | 关闭 VRCFaceTracking / 已运行的 fgb-cli 后重启引擎 |
-| 10 秒后提示未收到数据 | 检查 PICO 互联连接、头显面捕开关与 `settings.json` |
+| 10 秒后提示未收到面捕 | **先启动 SteamVR**；再确认 PICO 互联已连接、头显面捕已开、面捕模式为「兼容 VRCFT」 |
 | 表情不动、眼睛正常 | 角色没分给 `expression`，或头显只开了眼动 |
 | 静止时嘴角一直有点下垂 | 这是原始系数（无基线补偿）的预期结果，见上文 |
 | 日志出现「忽略非面部数据」 | 29765 上收到了 `trackingType != 2` 的包，通常是其它追踪数据 |

@@ -10,9 +10,11 @@
 | 宿主 | FaceGaze Bridge（记录版本） |
 | 模块 | Release tag |
 
-- [ ] `%APPDATA%\PICO Connect\settings.json`：`faceTrackingMode = 1`、`faceTrackingTransferProtocol = 2`
+- [ ] PICO 互联「设置 → 表情模拟」已切为「兼容 VRCFT」（对应 `settings.json` 里 `faceTrackingMode = 1`、`faceTrackingTransferProtocol = 2`）
+- [ ] **先不启动 SteamVR**：模块应停在「等待数据」，10 秒后提示未收到面捕（预期行为，不是故障）
+- [ ] 启动 SteamVR 后 10 秒内模块转为活跃
 - [ ] 关闭 VRCFT 与已运行的 fgb-cli（29765/29763 冲突）
-- [ ] 安装 zip → 设为启动 → 重启引擎 → 连接头显后卡片显示活跃
+- [ ] 安装 zip → 设为启动 → 重启引擎 → 连接头显并启动 SteamVR 后卡片显示活跃
 - [ ] 眨眼 / 张嘴 / 微笑 / 皱眉 逐项对照 UR 参数
 - [ ] 皱眉：张嘴与不张嘴时幅度一致（验证已去掉 `JawOpen` 折半）
 - [ ] 微笑：左右嘴角 Pull 与 Slant 观感对称（验证已去掉左侧二次减 roll）

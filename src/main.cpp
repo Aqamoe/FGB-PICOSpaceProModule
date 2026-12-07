@@ -347,7 +347,7 @@ int initialize(void** out_self, const FgbHostServices* host, const FgbInitParams
         }
         ports += std::to_string(socket.port);
     }
-    const std::string waiting = "等待 PICO 面捕数据（UDP " + ports + "）";
+    const std::string waiting = "等待 PICO 面捕数据（UDP " + ports + "）；需先启动 SteamVR";
     host->report_status(host->ctx, FGB_STATUS_STARTING, waiting.c_str());
 
     self->start_ns = NowNs();
@@ -394,10 +394,16 @@ void update(void* opaque) {
         const std::uint64_t reference = last != 0 ? last : self->start_ns;
         if (NowNs() - reference > kNoDataTimeoutNs) {
             self->timeout_reported = true;
+            // PICO 互联只在 SteamVR 运行时才发送面捕数据，所以"没启动 SteamVR"是最常见的原因，
+            // 文案里要先说它，避免用户去翻 settings.json。
             self->host->report_status(
                 self->host->ctx, FGB_STATUS_ERROR,
-                "10 秒未收到 PICO 面捕数据：请确认 PICO 互联已连接、头显已开启面捕，"
-                "且 settings.json 的 faceTrackingTransferProtocol 为 1 或 2");
+                "10 秒未收到面捕：请先启动 SteamVR，并确认 PICO 互联的面捕模式为「兼容 VRCFT」");
+            self->host->log(
+                self->host->ctx, FGB_LOG_WARN,
+                "PICO 互联只在 SteamVR 运行时才发送面捕数据：仅连上互联、没有启动 SteamVR 时，"
+                "29765/29763 上不会有任何包。另外请确认头显已开启面部追踪、"
+                "PICO 互联的面捕模式为「兼容 VRCFT」、且 VRCFT 已关闭（端口冲突）。");
         }
     }
 
