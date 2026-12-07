@@ -1,0 +1,17 @@
+{
+  "ModuleId": "com.picogaze.pico-space-pro-face",
+  "ModuleName": "PICO Space Pro Face",
+  "AuthorName": "Aqamoe (光水)",
+  "Version": "0.1.0",
+  "ModuleDescription": "Raw-passthrough PICO face tracking for PICO Space Pro over PICO Connect UDP: 52 ARKit blendshapes mapped to Unified Expressions with linear frown, symmetric smile and a continuous funnel/pucker crossfade, plus eye openness and per-eye gaze. No VRCFT and no process injection required.",
+  "ModulePageUrl": "https://github.com/Aqamoe/FGB-PICOSpaceProModule",
+  "UsageInstructions": "1. 在 PICO 互联的 settings.json 中把 faceTrackingMode 设为 1、faceTrackingTransferProtocol 设为 2（旧版 VRCFT 用 1），改完重启 PICO 互联。2. 关闭 VRCFT：它和本模块抢同一个 UDP 端口。3. 在「模块」页把本模块设为启动并重启引擎；连接头显后模块卡片应显示活跃。",
+  "ModuleIcon": "icon.svg",
+  "DllFileName": "pico-space-pro-face.dll",
+  "AbiVersion": 2,
+  "Capabilities": [
+    "expression",
+    "eyes"
+  ],
+  "RoleHint": "expression"
+}
