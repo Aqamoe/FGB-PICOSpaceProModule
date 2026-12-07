@@ -2,7 +2,7 @@
 //
 // 直接监听 PICO 互联发出的 UDP 面捕包（29765 新协议 / 29763 旧协议），
 // 在 update() 里把 52 个 ARKit 系数映射到 Unified Expressions，
-// 同时给出睁眼度与逐眼方向。不需要 VRCFT，也不需要注入任何进程。
+// 同时给出睁眼度与逐眼方向。整条链路都在 FaceGaze Bridge 内完成，不需要注入任何进程。
 //
 // 与 FGB-PicoFaceModule 的差别只在映射层：皱眉线性、微笑左右同构、
 // 唇形用连续插值替代 0.3 硬阈值。协议与宿主接口完全一致。
@@ -93,7 +93,7 @@ bool BindUdp(std::uint16_t port, SOCKET& out, std::string& error) {
         ::closesocket(handle);
         error = "无法绑定 UDP " + std::to_string(port);
         if (code == WSAEADDRINUSE) {
-            error += "：端口已被占用，请关闭 VRCFT 或另一个 PICO 接收端";
+            error += "：端口已被占用，请关掉正在占用它的程序（可能是另一个 PICO 接收端）";
         } else if (code == WSAEACCES) {
             error += "：端口访问被拒绝（可能被独占或安全软件拦截）";
         } else {
@@ -404,7 +404,8 @@ void update(void* opaque) {
                 self->host->ctx, FGB_LOG_WARN,
                 "PICO 互联只在 SteamVR 会话建立后才打开面捕通道：仅在桌面启动 SteamVR、"
                 "或只连上互联时，29765/29763 上不会有任何包。请戴上头显进入 SteamVR 串流界面，"
-                "并确认头显已开启面部追踪、面捕模式为「兼容 VRCFT」、VRCFT 已关闭（端口冲突）。");
+                "并确认头显已开启面部追踪、面捕模式为「兼容 VRCFT」、"
+                "且没有其它程序占用 29765/29763。");
         }
     }
 

@@ -4,9 +4,9 @@
 面向 **PICO Space Pro**，映射取向是"尽量少加工"。
 
 直接接收 **PICO 互联（PICO Connect）** 发出的 UDP 面捕数据，输出 Unified Expressions 表情、
-睁眼度与逐眼方向。不需要 VRCFT，不注入任何进程，也不需要管理员权限。
+睁眼度与逐眼方向。整个链路都在 FaceGaze Bridge 内完成：不注入任何进程，也不需要管理员权限。
 
-> 状态：0.1.0。协议解析、映射层与 ABI 生命周期有单元测试；走真实 ABI 的合成 UDP 冒烟
+> 状态：0.1.1。协议解析、映射层与 ABI 生命周期有单元测试；走真实 ABI 的合成 UDP 冒烟
 > 需要空闲端口。真机（PICO Space Pro）验收待补，见「已知限制」。
 
 本模块是 [FGB-PicoFaceModule](https://github.com/Aqamoe/FGB-PicoFaceModule) 的兄弟模块：
@@ -61,7 +61,7 @@ pucker_out  = pucker * (1 - w)
 - **眼睛**：`openness = 1 - EyeBlink`；方向由 `EyeLookIn/Out/Up/Down` 合成，正前方 `(0,0,-1)` 是合法结果。
 - **两种传输协议都支持**：
   - `faceTrackingTransferProtocol = 2` → UDP **29765**，16 字节头，`trackingType == 2` 才是面部数据；
-  - `faceTrackingTransferProtocol = 1` → UDP **29763**，VRCFT 1.3 之前的裸结构。
+  - `faceTrackingTransferProtocol = 1` → UDP **29763**，早期协议：没有头，从偏移 0 开始是同样的 892 字节体。
 - **断连可恢复**：10 秒没有数据时在模块卡片提示原因，数据恢复后自动回到活跃。
 - **可诊断**：端口冲突、包长异常、非面部 `trackingType` 都有明确日志，不静默失败。
 
@@ -83,7 +83,7 @@ pucker_out  = pucker * (1 - w)
 | 头显 | PICO Space Pro，头显内已开启面部追踪/眼动并完成校准 |
 | 串流 | PICO 互联已连接（USB 或局域网均可） |
 | SteamVR | **必须先进入 SteamVR 串流会话**：PICO 互联只在会话建立后才打开面捕通道 |
-| 其它 | 关闭 VRCFaceTracking：它和本模块抢同一组 UDP 端口 |
+| 端口 | 29765/29763 需空闲；若本机同时还开着其它 PICO 面捕接收端，先关掉它 |
 
 > PICO 4 Pro / Enterprise 也能用（协议相同），但映射是按 Space Pro 的原始输出调的；
 > 旧固件的静止基线（例如 `MouthFrown ≈ 0.14`）会被原样输出，观感可能不如
@@ -98,7 +98,8 @@ pucker_out  = pucker * (1 - w)
 
 ### 配置 PICO 互联
 
-PC 端打开 PICO 互联，在「设置 → 表情模拟」里把模式切换为 **「兼容 VRCFT」**。
+PC 端打开 PICO 互联，在「设置 → 表情模拟」里把模式切换为 **「兼容 VRCFT」**
+（这是 PICO 互联自己的选项名，选它才会把面捕数据发到 UDP 端口上）。
 切换后 `%APPDATA%\PICO Connect\settings.json` 会写入：
 
 ```json
@@ -153,7 +154,7 @@ ctest --test-dir build -C Release --output-on-failure
 - `pico-face-mapping-tests`：形状映射、皱眉线性、微笑对称、鼓腮镜像、唇形连续插值、
   眼睛方向、数值夹取、`shape_count` / `struct_size` 兼容。
 
-端到端冒烟（会绑定 29765/29763，先关闭 VRCFT 与正在运行的 fgb-cli）：
+端到端冒烟（会绑定 29765/29763，先关掉占用这两个端口的程序，例如正在运行的 fgb-cli）：
 
 ```powershell
 cmake --build build --config Release --target smoke-test
@@ -163,7 +164,7 @@ cmake --build build --config Release --target smoke-test
 
 | 现象 | 处理 |
 |---|---|
-| 卡片显示「无法绑定 UDP 29765：端口已被占用」 | 关闭 VRCFaceTracking / 已运行的 fgb-cli 后重启引擎 |
+| 卡片显示「无法绑定 UDP 29765：端口已被占用」 | 关掉占用该端口的程序（已运行的 fgb-cli，或其它 PICO 面捕接收端）后重启引擎 |
 | 10 秒后提示未收到面捕 | **戴头显进入 SteamVR 串流界面**（只在桌面启动 SteamVR 不够）；再确认 PICO 互联已连接、头显面捕已开、面捕模式为「兼容 VRCFT」 |
 | 表情不动、眼睛正常 | 角色没分给 `expression`，或头显只开了眼动 |
 | 静止时嘴角一直有点下垂 | 这是原始系数（无基线补偿）的预期结果，见上文 |

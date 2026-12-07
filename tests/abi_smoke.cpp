@@ -1,7 +1,7 @@
 // 端到端冒烟：按宿主的调用顺序加载 DLL，用合成 UDP 包喂数据。
 //
 // 用法：pico-face-abi-smoke <pico-space-pro-face.dll>
-// 退出码：0 = 通过；2 = 端口被占用（先关 VRCFT 再跑）；1 = 其他失败。
+// 退出码：0 = 通过；2 = 端口被占用（先关掉占用 29765/29763 的程序）；1 = 其他失败。
 
 #include "fgb_module_api.h"
 #include "pico_face_protocol.hpp"
